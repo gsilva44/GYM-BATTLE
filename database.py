@@ -11,7 +11,7 @@ def conectar():
         host="127.0.0.1",
         port=3306,
         user="root",
-        password="joca1020",
+        password="#Wandyck23",
         database="gym_battle"
     )
  
@@ -380,3 +380,30 @@ def remover_exercicio(usuario_id, exercicio_id):
     cursor.execute("DELETE FROM tbl_planejamento_exercicios WHERE id = %s", (exercicio_id,))
     conexao.commit(); cursor.close(); conexao.close()
     return True, "Exercício removido!"
+def limpar_dia(usuario_id, dia):
+    """Remove grupo, notas e todos os exercícios de um dia."""
+    conexao = conectar()
+    cursor = conexao.cursor()
+
+    cursor.execute(
+        "SELECT id FROM tbl_planejamento WHERE usuario_id = %s AND dia_semana = %s",
+        (usuario_id, dia)
+    )
+    plano = cursor.fetchone()
+
+    if not plano:
+        cursor.close(); conexao.close()
+        return False, "Esse dia não tem treino para limpar."
+
+    cursor.execute(
+        "DELETE FROM tbl_planejamento_exercicios WHERE planejamento_id = %s",
+        (plano[0],)
+    )
+    cursor.execute(
+        "DELETE FROM tbl_planejamento WHERE id = %s",
+        (plano[0],)
+    )
+
+    conexao.commit()
+    cursor.close(); conexao.close()
+    return True, f"{dia} limpo com sucesso!"

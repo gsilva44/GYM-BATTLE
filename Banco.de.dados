@@ -1,0 +1,53 @@
+CREATE DATABASE IF NOT EXISTS gym_battle;
+USE gym_battle;
+
+CREATE TABLE tbl_usuarios (
+    id_usuario int NOT NULL AUTO_INCREMENT,
+    nome_usuario varchar(100) NOT NULL,
+    email_usuario varchar(150) NOT NULL,
+    senha_usuario varchar(255) NOT NULL,
+    altura decimal(4,2) DEFAULT NULL,
+    peso decimal(5,2) DEFAULT NULL,
+    idade int DEFAULT NULL,
+    objetivo varchar(100) DEFAULT NULL,
+    streak int DEFAULT '0',
+    ativo tinyint DEFAULT '1',
+    criado_em datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_usuario)
+);
+
+CREATE TABLE tbl_planejamento (
+    id int NOT NULL AUTO_INCREMENT,
+    usuario_id int NOT NULL,
+    dia_semana varchar(20) NOT NULL,
+    grupo_muscular varchar(100) DEFAULT NULL,
+    notas text,
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE tbl_planejamento_exercicios (
+    id int NOT NULL AUTO_INCREMENT,
+    planejamento_id int NOT NULL,
+    nome varchar(150) NOT NULL,
+    series int NOT NULL DEFAULT '1',
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE tbl_presencas (
+    id int NOT NULL AUTO_INCREMENT,
+    usuario_id int NOT NULL,
+    data date NOT NULL,
+    PRIMARY KEY (id)
+);
+
+ALTER TABLE tbl_presencas
+ADD CONSTRAINT fk_presencas_usuario
+FOREIGN KEY (usuario_id) REFERENCES tbl_usuarios(id_usuario);
+
+ALTER TABLE tbl_planejamento
+ADD CONSTRAINT fk_planejamento_usuario
+FOREIGN KEY (usuario_id) REFERENCES tbl_usuarios(id_usuario);
+
+ALTER TABLE tbl_planejamento_exercicios
+ADD CONSTRAINT fk_exercicios_planejamento
+FOREIGN KEY (planejamento_id) REFERENCES tbl_planejamento(id);
